@@ -1,5 +1,9 @@
 package oop_00000066420_ImanuelGilland.week10
 
-data class Coin(val name: String, val balance: Double)
+interface Named {
+    val name: String
+}
+
+data class Coin(override val name: String, val balance: Double) : Named
 
 data class Transaction(val id: String, val amount: Double)

@@ -9,3 +9,8 @@ class WalletRepository<T> {
 
     fun getAll(): List<T> = items.toList()
 }
+
+// Hanya repository yang menyimpan tipe Named dapat memakai pencarian nama.
+fun <T : Named> WalletRepository<T>.searchByName(name: String): List<T> {
+    return getAll().filter { it.name.equals(name, ignoreCase = true) }
+}
