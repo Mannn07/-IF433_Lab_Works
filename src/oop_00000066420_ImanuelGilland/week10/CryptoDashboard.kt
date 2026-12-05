@@ -23,4 +23,20 @@ fun main() {
     txRepo.getAll().forEach { tx ->
         println("ID: ${tx.id}, Jumlah: ${tx.amount}")
     }
+
+    val found = coinRepo.searchByName("btc")
+    println("\nHasil pencarian BTC: $found")
+
+    // Pengujian sederhana untuk model, repository, wrapper, dan pencarian.
+    check(response.status == "200 OK")
+    check(response.data.size == 3)
+    check(found == listOf(Coin("BTC", 0.5)))
+    check(coinRepo.searchByName("DOGE").isEmpty())
+    check(txRepo.getAll() == listOf(Transaction("TX001", 0.1), Transaction("TX002", 25.0)))
+    check(Box(100).value == 100)
+    check(PairBox("Bitcoin", 65000).value == 65000)
+    check(processData("Stable Coin") == "Stable Coin")
+    check(MathBox(10.5, 20).sum() == 30.5)
+    check(getMax(45, 90) == 90)
+    println("Semua pengujian berhasil.")
 }
