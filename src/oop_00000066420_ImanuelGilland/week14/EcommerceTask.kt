@@ -31,19 +31,36 @@ class EmailNotifier : NotificationService {
     }
 }
 
+interface PricingStrategy {
+    val label: String
+    fun calculate(price: Double): Double
+}
+
+class VipPricing : PricingStrategy {
+    override val label = "VIP"
+    override fun calculate(price: Double) = price * 0.90
+}
+
+class RegularPricing : PricingStrategy {
+    override val label = "REGULAR"
+    override fun calculate(price: Double) = price
+}
+
 class SafeOrderProcessor(
     private val repo: OrderRepository,
     private val notifier: NotificationService
 ) {
-    fun processOrder(itemName: String, basePrice: Double, customerType: String) {
-        val finalPrice = when (customerType) {
-            "REGULAR" -> basePrice
-            "VIP" -> basePrice * 0.90
-            else -> basePrice
-        }
+    fun processOrder(itemName: String, basePrice: Double, pricing: PricingStrategy) {
+        val finalPrice = pricing.calculate(basePrice)
 
         println("Memproses pesanan $itemName seharga $finalPrice")
-        repo.saveOrder(itemName, finalPrice, customerType)
+        repo.saveOrder(itemName, finalPrice, pricing.label)
         notifier.sendNotification(itemName)
     }
+}
+
+fun main() {
+    val processor = SafeOrderProcessor(CsvOrderRepository(), EmailNotifier())
+    processor.processOrder("Keyboard", 500000.0, RegularPricing())
+    processor.processOrder("Mouse", 200000.0, VipPricing())
 }
